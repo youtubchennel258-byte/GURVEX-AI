@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "GURVEX AI",
+  "short_name": "GURVEX",
+  "description": "हिंदी में AI शिक्षक और PDF अध्ययन सहायक",
+  "lang": "hi",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3f6fb",
+  "theme_color": "#142d49",
+  "icons": [
+    {"src": "/static/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "/static/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"}
+  ]
+}

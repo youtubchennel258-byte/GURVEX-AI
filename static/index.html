@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142d49">
+<link rel="manifest" href="/manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>GURVEX AI</title>
+<style>
+:root{--navy:#142d49;--blue:#245b9b;--sky:#dceafe;--green:#16865a;--bg:#f3f6fb;--ink:#17263b;--muted:#718096;--line:#e5eaf1}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;color:var(--ink)}
+header{background:linear-gradient(130deg,#142d49,#214d75);color:white;padding:18px max(18px,calc((100% - 980px)/2));display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.4px}.logo{width:42px;height:42px;border-radius:14px;background:#dceafe;color:#174b7b;display:grid;place-items:center;font-size:23px}
+.pill{font-size:12px;background:#1b694f;padding:6px 10px;border-radius:99px}
+main{max-width:980px;margin:auto;padding:18px 14px 42px}.hero{color:white;background:var(--navy);border-radius:22px;padding:22px;margin-bottom:16px}
+h1{font-size:25px;margin:0 0 6px}.sub{color:#c8d8e8;font-size:14px}
+.card{background:white;border:1px solid var(--line);border-radius:18px;padding:17px;margin:14px 0;box-shadow:0 6px 22px #102b4810}
+.upload{border:2px dashed #9bb5d0;border-radius:16px;text-align:center;padding:24px 14px;background:#f7faff}
+button,.btn{border:0;border-radius:12px;background:var(--blue);color:white;padding:12px 16px;font-weight:700;font-size:14px;cursor:pointer}
+button:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#edf3fa;color:#244a70}.green{background:var(--green)}.danger{background:#fff0f0;color:#b83232}
+input[type=file]{max-width:100%;margin:12px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}
+.muted{color:var(--muted);font-size:13px}.hidden{display:none!important}
+.progress{height:7px;background:#e8edf3;border-radius:9px;overflow:hidden}.progress>i{display:block;height:100%;background:var(--green);width:0}
+h2{font-size:18px;margin:0 0 12px}h3{font-size:17px;margin:0 0 8px}.lesson{padding:14px;border:1px solid var(--line);border-radius:14px;margin:10px 0;cursor:pointer}
+.lesson.active{border-color:#75a5d8;background:#f3f8ff}.tag{font-size:11px;border-radius:99px;background:#eaf2fb;color:#285b8b;padding:4px 8px}
+.teacher{background:#f5f8fc;border-radius:16px;padding:16px;line-height:1.95;white-space:pre-wrap;max-height:390px;overflow:auto}
+.sentence{padding:1px 2px;border-radius:5px}.sentence.active{background:#ffe79b;color:#553d00}
+.controls{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.q{border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}.option{display:block;width:100%;text-align:left;margin:7px 0;background:#f0f4f9;color:#20364d}.option.selected{outline:2px solid #4e83bd}.option.correct{background:#e2f7ea;color:#17633c}.option.wrong{background:#ffeded;color:#a32d2d}
+.answer{background:#f5f8fc;border-left:3px solid #4c82b8;padding:12px;border-radius:8px;line-height:1.8;margin-top:8px}
+nav{display:flex;gap:8px;flex-wrap:wrap}.tab{background:#edf3fa;color:#34536f}.tab.active{background:var(--navy);color:white}
+footer{text-align:center;color:#7d8998;font-size:12px;padding:20px}
+@media(min-width:720px){.grid{display:grid;grid-template-columns:290px 1fr;gap:14px}.sticky{position:sticky;top:12px;align-self:start}}
+</style>
+</head>
+<body>
+<header><div class="brand"><div class="logo">✦</div><div>GURVEX AI<div style="font-size:11px;font-weight:500;color:#c8d8e8">तुम्हारा अपना AI शिक्षक</div></div></div><span class="pill">● अध्ययन कक्ष</span></header>
+<main>
+<section class="hero"><h1>आज क्या सीखना है?</h1><div class="sub">PDF जोड़ो। शिक्षक उसे समझेगा, पढ़ाएगा और परीक्षा की तैयारी करवाएगा।</div></section>
+<section class="card" id="uploadCard">
+<h2>① अपनी PDF अपलोड करें</h2>
+<div class="upload"><div style="font-size:34px">📘</div><b>अपनी किताब या अध्याय चुनें</b><br><span class="muted">PDF फाइल · अधिकतम 18 MB</span><br>
+<input type="file" id="pdfFile" accept="application/pdf"><br>
+<button id="analyzeBtn" disabled>✦ PDF का विश्लेषण शुरू करें</button>
+</div><p class="muted" id="status">PDF चुनने के बाद AI शिक्षक अध्याय का विश्लेषण करेगा।</p>
+</section>
+<section id="study" class="hidden">
+<div class="card">
+<div class="row between"><div><span class="tag">AI ANALYSIS COMPLETE</span><h2 id="chapterTitle" style="margin-top:9px">अध्याय</h2><div class="muted" id="bookTitle"></div></div><span class="tag" id="lessonCount"></span></div>
+<p id="overview"></p><div class="progress"><i id="progressBar"></i></div><p class="muted" id="progressText">पढ़ाई शुरू करें</p>
+</div>
+<div class="grid">
+<aside class="card sticky"><h2>② अध्याय के विषय</h2><div id="lessonList"></div><button class="secondary" id="finishBtn" style="width:100%;margin-top:8px">अध्याय पूरा हुआ</button></aside>
+<section>
+<div class="card">
+<div class="row between"><h2>③ तुम्हारे AI शिक्षक</h2><span class="tag">हिंदी आवाज</span></div>
+<div class="row"><div class="logo" style="border-radius:50%">👨‍🏫</div><div><b>गुरवेक्स</b><div class="muted">AI द्वारा तैयार पाठ · AI आवाज नहीं, डिवाइस की आवाज</div></div></div>
+<div class="controls"><button id="playBtn">▶ सुनकर पढ़ें</button><button class="secondary" id="pauseBtn">Ⅱ रोकें</button><button class="secondary" id="resumeBtn">▶ जारी रखें</button><button class="danger" id="stopBtn">■ बंद करें</button></div>
+<div class="teacher" id="teacherText">बाईं ओर से कोई विषय चुनें। शिक्षक का पाठ यहाँ दिखाई देगा।</div>
+<div class="muted" style="margin-top:8px">बोलते समय वर्तमान वाक्य पीले रंग में हाइलाइट होगा। आवाज आपके ब्राउज़र/मोबाइल में उपलब्ध हिंदी voice पर निर्भर है।</div>
+</div>
+<div class="card"><h2>④ महत्वपूर्ण परीक्षा प्रश्न</h2><div id="importantQuestions"></div></div>
+<div class="card"><h2>⑤ अध्याय रिवीजन</h2><div id="revision"></div></div>
+</section></div>
+</section>
+<section id="exam" class="hidden card">
+<div class="row between"><h2>⑥ अध्याय पूरा हुआ!</h2><span class="tag">अगला चरण</span></div>
+<p>अब इसी PDF से तैयार अभ्यास सामग्री से अपनी तैयारी जाँचो।</p>
+<nav><button class="tab active" data-tab="mcq">Objective टेस्ट</button><button class="tab" data-tab="subjective">Subjective प्रश्न</button><button class="tab" data-tab="revisionTab">रिवीजन</button></nav>
+<div id="mcq" class="tabpane"><div class="row between" style="margin-top:16px"><h3>ऑब्जेक्टिव टेस्ट</h3><button id="submitQuiz" class="green">उत्तर जाँचें</button></div><div id="quizQuestions"></div><div id="quizResult"></div></div>
+<div id="subjective" class="tabpane hidden"><h3 style="margin-top:16px">महत्वपूर्ण Subjective प्रश्न और उत्तर</h3><div id="subjectiveQuestions"></div></div>
+<div id="revisionTab" class="tabpane hidden"><h3 style="margin-top:16px">त्वरित रिवीजन</h3><div id="revisionCopy"></div></div>
+</section>
+<footer>GURVEX AI · पढ़ाई के लिए AI सहायक · AI से बनी आवाज/सामग्री को मूल पुस्तक से मिलाकर जाँचें।</footer>
+</main>
+<script>
+let data=null, currentLesson=0, done=new Set(), quizAnswers={};
+const $=id=>document.getElementById(id);
+const splitSentences=t=>(t||"").match(/[^।!?]+[।!?]?/g)||[t||""];
+$("pdfFile").addEventListener("change",()=>{$("analyzeBtn").disabled=!$("pdfFile").files.length;$("status").textContent=$("pdfFile").files[0]?.name||"PDF चुनें";});
+$("analyzeBtn").addEventListener("click",async()=>{
+ const f=$("pdfFile").files[0]; if(!f)return;
+ $("analyzeBtn").disabled=true;$("status").textContent="PDF अपलोड हो रही है और AI शिक्षक पढ़ रहा है…";
+ try{
+  const fd=new FormData();fd.append("file",f);
+  const r=await fetch("/api/analyze",{method:"POST",body:fd});const j=await r.json();
+  if(!r.ok)throw new Error(j.detail||"विश्लेषण में समस्या हुई");
+  data=j;renderStudy();$("status").textContent="विश्लेषण पूरा हुआ। पढ़ाई शुरू करें।";
+ }catch(e){$("status").textContent="त्रुटि: "+e.message;$("analyzeBtn").disabled=false;}
+});
+function renderStudy(){
+ $("study").classList.remove("hidden");$("chapterTitle").textContent=data.chapter_title||"आपका अध्याय";
+ $("bookTitle").textContent=data.book_title||data.source_filename||"";
+ $("overview").textContent=data.overview||"";
+ const lessons=data.lessons||[];$("lessonCount").textContent=lessons.length+" विषय";
+ $("lessonList").innerHTML="";
+ lessons.forEach((l,i)=>{const b=document.createElement("div");b.className="lesson"+(i===0?" active":"");b.innerHTML=`<b>${i+1}. ${esc(l.title)}</b><div class="muted">${esc(l.source_note||"पढ़ने और समझने का विषय")}</div>`;b.onclick=()=>selectLesson(i);$("lessonList").appendChild(b);});
+ renderRevision();renderQuestions();
+ if(lessons.length)selectLesson(0);
+}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+function selectLesson(i){
+ stopVoice();currentLesson=i;const l=data.lessons[i];document.querySelectorAll(".lesson").forEach((x,n)=>x.classList.toggle("active",n===i));
+ const sentences=splitSentences(l.teaching_text||"इस विषय के लिए PDF से पर्याप्त पाठ नहीं मिला।");
+ $("teacherText").innerHTML=sentences.map((s,n)=>`<span class="sentence" data-i="${n}">${esc(s)}</span>`).join(" ");
+ $("importantQuestions").innerHTML=(l.important_questions||[]).map(q=>`<div class="q"><b>${esc(q.question)}</b><div class="answer">${esc(q.answer)}</div><span class="tag">${esc(q.importance||"महत्वपूर्ण")}</span></div>`).join("")||"<p class='muted'>इस विषय के लिए अलग प्रश्न नहीं मिले।</p>";
+ $("progressBar").style.width=(done.size/Math.max(1,data.lessons.length)*100)+"%";
+ $("progressText").textContent=`${done.size} / ${data.lessons.length} विषय पूरे`;
+}
+function renderRevision(){
+ const html=(data.revision||[]).map(x=>`<div class="q">✓ ${esc(x)}</div>`).join("")||"<p class='muted'>रिवीजन बिंदु उपलब्ध नहीं हैं।</p>";
+ $("revision").innerHTML=html;$("revisionCopy").innerHTML=html;
+}
+function renderQuestions(){
+ $("quizQuestions").innerHTML=(data.objective_questions||[]).map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.question)}</b>${(q.options||[]).map((o,k)=>`<button class="option" data-q="${i}" data-a="${k}">${"ABCD"[k]||k+1}. ${esc(o)}</button>`).join("")}<div class="muted" id="ex${i}"></div></div>`).join("")||"<p>इस PDF से Objective प्रश्न नहीं बन पाए।</p>";
+ document.querySelectorAll(".option").forEach(b=>b.onclick=()=>{quizAnswers[b.dataset.q]=Number(b.dataset.a);document.querySelectorAll(`.option[data-q="${b.dataset.q}"]`).forEach(x=>x.classList.remove("selected"));b.classList.add("selected");});
+ $("subjectiveQuestions").innerHTML=(data.subjective_questions||[]).map((q,i)=>`<div class="q"><b>${i+1}. ${esc(q.question)}</b><div class="muted">अंक: ${esc(q.marks||"अभ्यास")}</div><button class="secondary" onclick="this.nextElementSibling.classList.toggle('hidden')">पूरा उत्तर देखें</button><div class="answer hidden">${esc(q.answer)}</div></div>`).join("")||"<p>Subjective प्रश्न उपलब्ध नहीं हैं।</p>";
+}
+$("submitQuiz").onclick=()=>{
+ let score=0;const qs=data.objective_questions||[];
+ qs.forEach((q,i)=>{const a=quizAnswers[i];const nodes=document.querySelectorAll(`.option[data-q="${i}"]`);nodes.forEach((n,k)=>{n.disabled=true;if(k===q.answer_index)n.classList.add("correct");if(k===a&&a!==q.answer_index)n.classList.add("wrong");});if(a===q.answer_index)score++;$("ex"+i).textContent=(a===q.answer_index?"सही उत्तर। ":"सही उत्तर: "+(q.options||[])[q.answer_index]+". ")+(q.explanation||"");});
+ $("quizResult").innerHTML=`<div class="answer"><b>तुम्हारा स्कोर: ${score} / ${qs.length}</b><br>${qs.length?"प्रतिशत: "+Math.round(score/qs.length*100)+"%":"कोई प्रश्न उपलब्ध नहीं।"}</div>`;
+};
+$("finishBtn").onclick=()=>{$("exam").classList.remove("hidden");$("exam").scrollIntoView({behavior:"smooth"});};
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("active",x===b));document.querySelectorAll(".tabpane").forEach(x=>x.classList.toggle("hidden",x.id!==b.dataset.tab));});
+let utter=null, sentenceNodes=[];
+function stopVoice(){if("speechSynthesis"in window) speechSynthesis.cancel();utter=null;}
+function speakCurrent(){
+ if(!data?.lessons?.[currentLesson])return;
+ stopVoice();const text=data.lessons[currentLesson].teaching_text||"";const parts=splitSentences(text);sentenceNodes=[...$("teacherText").querySelectorAll(".sentence")];
+ let i=0;function next(){if(i>=parts.length){done.add(currentLesson);$("progressBar").style.width=(done.size/data.lessons.length*100)+"%";$("progressText").textContent=`${done.size} / ${data.lessons.length} विषय पूरे`;return;}
+  sentenceNodes.forEach(n=>n.classList.remove("active"));sentenceNodes[i]?.classList.add("active");sentenceNodes[i]?.scrollIntoView({block:"nearest",behavior:"smooth"});
+  utter=new SpeechSynthesisUtterance(parts[i]);utter.lang="hi-IN";utter.rate=0.92;utter.pitch=1.0;
+  const voices=speechSynthesis.getVoices();const hindi=voices.find(v=>v.lang.toLowerCase().startsWith("hi"));if(hindi)utter.voice=hindi;
+  utter.onend=()=>{i++;next();};utter.onerror=()=>{ $("status").textContent="इस डिवाइस की आवाज सेवा में समस्या है।";};speechSynthesis.speak(utter);
+ }next();
+}
+$("playBtn").onclick=()=>{if(!("speechSynthesis"in window)){alert("इस ब्राउज़र में Text-to-Speech उपलब्ध नहीं है। Chrome इस्तेमाल करें।");return;}speakCurrent();};
+$("pauseBtn").onclick=()=>speechSynthesis?.pause();$("resumeBtn").onclick=()=>speechSynthesis?.resume();$("stopBtn").onclick=stopVoice;
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}
+</script>
+</body></html>
